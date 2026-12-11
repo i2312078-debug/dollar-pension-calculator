@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>달러연금보험 예상 환급금 계산기</title>
+<meta name="description" content="납입기간, 월 보험료, 환급률과 환율 변동률을 입력해 달러연금보험의 예상 해약환급금을 확인하세요.">
+<style>
+:root{
+  --bg:#f4f7fc;--card:#fff;--ink:#0f172a;--sub:#64748b;--line:#dbe3ef;
+  --blue:#0b63f6;--blue-soft:#eaf1ff;--field:#f3f6fb;--pos:#bff0d0;--neg:#ffd0d0;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1220;--card:#151d30;--ink:#eaf0fb;--sub:#93a1ba;--line:#26314a;
+  --blue:#2f7bff;--blue-soft:#1b2a4d;--field:#1b2540;
+}}
+:root[data-theme="dark"]{--bg:#0c1220;--card:#151d30;--ink:#eaf0fb;--sub:#93a1ba;--line:#26314a;--blue:#2f7bff;--blue-soft:#1b2a4d;--field:#1b2540}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.brand{display:inline-block;margin:0 0 10px;padding:5px 12px;background:var(--blue);color:#fff;font-size:13px;font-weight:700;border-radius:99px}
+h1{font-size:clamp(24px,4.5vw,36px);margin:0 0 6px;letter-spacing:-.02em}
+.lead{margin:0;color:var(--sub);font-size:14px}
+select{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border-radius:16px;padding:24px}
+.tag{display:inline-block;background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg button{font:inherit;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:14px 8px;cursor:pointer;text-align:center}
+.seg button b{display:block;font-size:17px}
+.seg button span{font-size:13px;color:var(--sub)}
+.seg button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.seg button[aria-pressed="true"] span{color:var(--blue)}
+.note{font-size:12px;color:var(--sub);margin:10px 0 18px}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}
+.row label{font-weight:600;font-size:15px}
+.row .v{font-weight:700;color:var(--blue);font-size:17px}
+.row .s{color:var(--sub);font-size:13px}
+.money{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:22px}
+.money input{flex:1;min-width:0;font:inherit;font-size:22px;font-weight:600;background:none;border:0;color:var(--ink);padding:14px 0;outline:none}
+.money:focus-within{border-color:var(--blue)}
+.money span{color:var(--sub);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--blue);margin:0}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin:4px 0 22px}
+.result{background:var(--blue);color:#fff;border-radius:16px;padding:24px}
+.result .k{font-size:14px;opacity:.9}
+.result .big{font-size:clamp(34px,6vw,50px);font-weight:800;letter-spacing:-.02em;margin:6px 0 16px;word-break:keep-all}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px 14px}
+.box .k{font-size:12px}
+.box .n{font-size:21px;font-weight:700;margin-top:4px}
+.box .n.pos{color:var(--pos)}.box .n.neg{color:var(--neg)}
+.cap{font-size:12px;opacity:.9;margin:14px 0 0}
+.scen h2{font-size:18px;margin:0 0 4px}
+.scen p{margin:0 0 14px;font-size:13px;color:var(--sub)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc{font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer}
+.sc small{display:block;font-size:12px;color:var(--blue)}
+.sc input{width:100%;text-align:center;font:inherit;font-size:20px;font-weight:700;color:var(--blue);background:none;border:0;outline:none;padding:2px 0}
+.sc.on{border-color:var(--blue);background:var(--blue-soft)}
+.actions{display:flex;justify-content:flex-end;margin-top:16px}
+.reset{font:inherit;font-size:14px;font-weight:600;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.reset:hover{border-color:var(--blue);color:var(--blue)}
+.reset:focus-visible,.seg button:focus-visible,.sc:focus-within{outline:3px solid color-mix(in srgb,var(--blue) 35%,transparent);outline-offset:2px}
+.foot{font-size:12px;color:var(--sub);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <p class="brand">토스 김준성 계산기</p>
+    <h1>달러연금보험 환급률·환율 계산기</h1>
+    <p class="lead">납입기간과 환급률·환율을 조절해 예상 원화 해약환급금을 확인하세요.</p>
+  </div>
+</header>
+
+<div class="grid">
+  <section class="panel" aria-label="입력">
+    <span class="tag">납입기간 선택</span>
+    <div class="seg">
+      <button type="button" id="p3" aria-pressed="false"><b>3년납</b><span>36회 납입</span></button>
+      <button type="button" id="p5" aria-pressed="true"><b>5년납</b><span>60회 납입</span></button>
+    </div>
+    <p class="note" id="note"></p>
+
+    <div class="row"><label for="prem">월 납입보험료 (원화 기준)</label><span class="s" id="cnt"></span></div>
+    <div class="money"><input id="prem" inputmode="numeric" autocomplete="off" value="1,000,000"><span>원</span></div>
+
+    <div class="row"><label for="rate">10년 차 달러 기준 환급률</label><span class="v" id="rv"></span></div>
+    <input type="range" id="rate" min="100" max="180" step="0.01" value="150.59">
+    <div class="ends"><span>100%</span><span>180%</span></div>
+
+    <div class="row"><label for="fx">환율 변동률</label><span class="v" id="fv"></span></div>
+    <input type="range" id="fx" min="-40" max="40" step="0.5" value="0">
+    <div class="ends"><span>-40%</span><span>+40%</span></div>
+    <div class="actions"><button type="button" class="reset" id="reset">입력값 초기화</button></div>
+  </section>
+
+  <div>
+    <section class="result" aria-live="polite">
+      <div class="k">예상 원화 해약환급금</div>
+      <div class="big" id="out">0원</div>
+      <div class="two">
+        <div class="box"><div class="k">총 납입원금</div><div class="n" id="pay">0원</div></div>
+        <div class="box"><div class="k">원금 대비 손익</div><div class="n" id="pl">0원</div></div>
+      </div>
+      <p class="cap" id="cap"></p>
+    </section>
+
+    <section class="panel scen" style="margin-top:16px" aria-label="시나리오">
+      <h2>제안서 기준 환급률 시나리오</h2>
+      <p>시나리오를 선택하면 해당 환급률이 계산에 적용돼요. 숫자를 눌러 제안서 값으로 수정할 수 있어요.</p>
+      <div class="sg" id="sg"></div>
+    </section>
+  </div>
+</div>
+<p class="foot">참고용 단순 추정치입니다. 입력한 월 보험료에 환급률과 환율 변동률을 적용하며, 사업비·세금·상품별 약관과 실제 환율 적용 시점은 반영하지 않습니다. 실제 환급금은 달라질 수 있으므로 정확한 내용은 상품 약관과 제안서를 확인하세요.</p>
+</div>
+
+<script>
+var NAMES=["최저보증이율 가정","평균공시이율 가정","보너스 없음","보너스 지급 가정"];
+var SC={5:[120,125.82,138.57,148.57],3:[null,null,null,null]};
+var NOTES={5:"5년납 제안서 기준 · 월 380달러 · 75세 연금개시",3:"3년납 제안서 기준 · 시나리오 값을 제안서에 맞게 입력하세요"};
+var N=5;
+var $=function(i){return document.getElementById(i)};
+var won=function(n){return Math.round(n).toLocaleString("ko-KR")+"원"};
+function prem(){return parseInt(($("prem").value||"").replace(/\D/g,""),10)||0}
+function buildScen(){
+  var h="";
+  NAMES.forEach(function(nm,i){
+    var v=SC[N][i];
+    h+='<div class="sc" data-i="'+i+'"><small>'+nm+'</small><input type="number" step="0.01" min="0" placeholder="입력" aria-label="'+nm+' 환급률" value="'+(v==null?"":v)+'"></div>';
+  });
+  $("sg").innerHTML=h;
+  Array.prototype.forEach.call($("sg").children,function(el){
+    var i=+el.dataset.i,inp=el.querySelector("input");
+    el.addEventListener("click",function(){
+      var v=parseFloat(inp.value);
+      if(v>0){$("rate").value=Math.min(180,Math.max(100,v));calc()}
+    });
+    inp.addEventListener("input",function(){
+      var v=parseFloat(inp.value);SC[N][i]=isNaN(v)?null:v;
+      if(!isNaN(v)&&v>0){$("rate").value=Math.min(180,Math.max(100,v))}
+      calc();
+    });
+  });
+}
+function setN(n){
+  N=n;
+  $("p3").setAttribute("aria-pressed",n===3);$("p5").setAttribute("aria-pressed",n===5);
+  $("note").textContent=NOTES[n];$("cnt").textContent=(n*12)+"회 납입";
+  buildScen();calc();
+}
+function calc(){
+  var p=prem(),r=parseFloat($("rate").value),f=parseFloat($("fx").value);
+  var paid=p*N*12,out=paid*(r/100)*(1+f/100),pl=out-paid;
+  $("rv").textContent=r.toFixed(2)+"%";
+  $("fv").textContent=(f>0?"+":"")+f.toFixed(f%1?1:0)+"%";
+  $("out").textContent=won(out);$("pay").textContent=won(paid);
+  var el=$("pl");el.textContent=(pl>0?"+":pl<0?"-":"")+won(Math.abs(pl));
+  el.className="n "+(pl>0?"pos":pl<0?"neg":"");
+  $("cap").textContent=N+"년 · "+(N*12)+"회 납입 · 10년 차 해지 가정";
+  Array.prototype.forEach.call($("sg").children,function(c){
+    var v=SC[N][+c.dataset.i];c.classList.toggle("on",v!=null&&Math.abs(v-r)<0.005);
+  });
+}
+$("p3").onclick=function(){setN(3)};
+$("p5").onclick=function(){setN(5)};
+$("reset").onclick=function(){
+  SC={5:[120,125.82,138.57,148.57],3:[null,null,null,null]};
+  $("prem").value="1,000,000";$("rate").value="150.59";$("fx").value="0";
+  setN(5);
+};
+$("prem").addEventListener("input",function(e){
+  var d=e.target.value.replace(/\D/g,"");
+  e.target.value=d?parseInt(d,10).toLocaleString("ko-KR"):"";calc();
+});
+$("rate").addEventListener("input",calc);
+$("fx").addEventListener("input",calc);
+setN(5);
+</script>
+</body>
+</html>
